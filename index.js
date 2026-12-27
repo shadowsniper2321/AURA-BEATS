@@ -2,8 +2,17 @@ require("dotenv").config();
 
 const {
   Client,
-  GatewayIntentBits
+  GatewayIntentBits,
+  Collection
 } = require("discord.js");
+
+const config = require("./config");
+const { createLavalink } = require("./core/lavalink");
+const readyEvent = require("./events/ready");
+
+if (!config.token) {
+  throw new Error("DISCORD_TOKEN is missing from environment variables.");
+}
 
 const client = new Client({
   intents: [
@@ -12,12 +21,16 @@ const client = new Client({
   ]
 });
 
-client.once("ready", () => {
-  console.log("--------------------------------");
-  console.log("       AURA BEATS ONLINE");
-  console.log("--------------------------------");
-  console.log(`Bot: ${client.user.tag}`);
-  console.log(`Servers: ${client.guilds.cache.size}`);
-});
+client.commands = new Collection();
 
-client.login(process.env.DISCORD_TOKEN);
+// Register bot ready event
+readyEvent(client);
+
+// Connect Lavalink
+client.shoukaku = createLavalink(client);
+
+// Login
+client.login(config.token).catch(error => {
+  console.error("Discord login failed:", error);
+  process.exit(1);
+});
