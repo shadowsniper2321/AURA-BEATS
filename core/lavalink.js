@@ -11,7 +11,7 @@ function createLavalink(client) {
       name: "AURA-LAVALINK",
       url: `${config.lavalink.host}:${config.lavalink.port}`,
       auth: config.lavalink.password,
-      secure: false
+      secure: true
     }
   ];
 
