@@ -1,5 +1,80 @@
+const {
+  EmbedBuilder,
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  ChannelType
+} = require("discord.js");
+
+function buildMusicPanel() {
+  const embed = new EmbedBuilder()
+    .setColor(0x7C3AED)
+    .setTitle("🎧 AURA BEATS • MUSIC CONTROL")
+    .setDescription("Use the buttons below to control music in this server's voice channel.\n\n**No track details are available yet.** Start a song with `/play`.")
+    .addFields(
+      { name: "▶️ Playback", value: "Play music with `/play`", inline: true },
+      { name: "🎚️ Controls", value: "Pause, resume or stop", inline: true }
+    )
+    .setFooter({ text: "AURA BEATS • Music Panel" })
+    .setTimestamp();
+
+  const row = new ActionRowBuilder().addComponents(
+    new ButtonBuilder()
+      .setCustomId("aura:pause")
+      .setLabel("Pause")
+      .setEmoji("⏸️")
+      .setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder()
+      .setCustomId("aura:resume")
+      .setLabel("Resume")
+      .setEmoji("▶️")
+      .setStyle(ButtonStyle.Success),
+    new ButtonBuilder()
+      .setCustomId("aura:stop")
+      .setLabel("Stop")
+      .setEmoji("⏹️")
+      .setStyle(ButtonStyle.Danger)
+  );
+
+  return { embeds: [embed], components: [row] };
+}
+
+async function postOrUpdateMusicPanel(guild) {
+  const channel = guild.channels.cache.find(
+    item =>
+      item.name?.toLowerCase() === "music" &&
+      item.type === ChannelType.GuildText
+  );
+
+  if (!channel) {
+    console.log(`No #music text channel found in ${guild.name}; skipping auto panel.`);
+    return;
+  }
+
+  const payload = buildMusicPanel();
+
+  try {
+    const recentMessages = await channel.messages.fetch({ limit: 30 });
+    const existingPanel = recentMessages.find(
+      message =>
+        message.author.id === guild.members.me?.id &&
+        message.embeds.some(embed => embed.title === "🎧 AURA BEATS • MUSIC CONTROL")
+    );
+
+    if (existingPanel) {
+      await existingPanel.edit(payload);
+      console.log(`Updated music panel in #music (${guild.name}).`);
+    } else {
+      await channel.send(payload);
+      console.log(`Posted music panel in #music (${guild.name}).`);
+    }
+  } catch (error) {
+    console.error(`Could not post music panel in ${guild.name}:`, error.message);
+  }
+}
+
 module.exports = (client) => {
-  client.once("ready", () => {
+  client.once("ready", async () => {
     console.log("================================");
     console.log("          AURA BEATS");
     console.log("================================");
@@ -18,5 +93,9 @@ module.exports = (client) => {
       ],
       status: "online"
     });
+
+    for (const guild of client.guilds.cache.values()) {
+      await postOrUpdateMusicPanel(guild);
+    }
   });
 };
