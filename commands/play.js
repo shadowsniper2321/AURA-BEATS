@@ -124,8 +124,8 @@ module.exports = {
       const artwork = info.artworkUrl || info.thumbnail;
       if (artwork) embed.setThumbnail(artwork);
 
-      await interaction.editReply({ content: "▶️ Started playing your song!" });
-      await interaction.channel.send({ embeds: [embed] });
+      await interaction.editReply({ content: "▶️ Started playing your song! Now Playing card sent to the voice channel chat." });
+      await voiceChannel.send({ embeds: [embed] });
 
     } catch (error) {
       console.error("Play command error:", error);
