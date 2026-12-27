@@ -3,6 +3,8 @@ require("dotenv").config();
 module.exports = {
   token: process.env.DISCORD_TOKEN,
 
+  clientId: process.env.DISCORD_CLIENT_ID,
+
   ownerIds: (process.env.OWNER_IDS || "")
     .split(",")
     .map(id => id.trim())
