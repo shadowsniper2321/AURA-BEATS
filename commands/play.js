@@ -1,4 +1,16 @@
-const { SlashCommandBuilder, MessageFlags } = require("discord.js");
+const {
+  SlashCommandBuilder,
+  MessageFlags,
+  EmbedBuilder
+} = require("discord.js");
+
+function formatDuration(ms) {
+  if (!Number.isFinite(ms) || ms <= 0) return "Live";
+  const totalSeconds = Math.floor(ms / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = String(totalSeconds % 60).padStart(2, "0");
+  return `${minutes}:${seconds}`;
+}
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -38,7 +50,6 @@ module.exports = {
         return interaction.editReply("Lavalink is not initialized.");
       }
 
-      // Shoukaku v4 node selection
       const node = shoukaku.options.nodeResolver(shoukaku.nodes);
 
       if (!node) {
@@ -47,7 +58,6 @@ module.exports = {
         );
       }
 
-      // Search for the requested song
       const searchQuery = /^https?:\/\//i.test(query)
         ? query
         : `ytsearch:${query}`;
@@ -58,16 +68,13 @@ module.exports = {
         return interaction.editReply("No playable results found.");
       }
 
-      // Support different Lavalink response formats
       const tracks =
         result.data?.tracks ||
         result.data ||
         result.tracks ||
         [];
 
-      const track = Array.isArray(tracks)
-        ? tracks[0]
-        : tracks;
+      const track = Array.isArray(tracks) ? tracks[0] : tracks;
 
       if (!track?.encoded) {
         return interaction.editReply(
@@ -75,14 +82,9 @@ module.exports = {
         );
       }
 
-      // Get existing player
       let player = shoukaku.players.get(interaction.guildId);
 
-      // Join or move to the user's voice channel
-      if (
-        player &&
-        player.connection?.channelId !== voiceChannel.id
-      ) {
+      if (player && player.connection?.channelId !== voiceChannel.id) {
         await shoukaku.leaveVoiceChannel(interaction.guildId);
         player = null;
       }
@@ -96,19 +98,34 @@ module.exports = {
         });
       }
 
-      // Start playback
       await player.playTrack({
         track: {
           encoded: track.encoded
         }
       });
 
-      const title = track.info?.title || "Unknown title";
-      const author = track.info?.author || "Unknown artist";
+      const info = track.info || {};
+      const title = info.title || "Unknown title";
+      const author = info.author || "Unknown artist";
+      const duration = formatDuration(info.length);
+      const requester = interaction.user;
 
-      return interaction.editReply(
-        `▶️ Now playing: **${title}** — ${author}`
-      );
+      const embed = new EmbedBuilder()
+        .setColor(0x7C3AED)
+        .setTitle(`🎶 Now playing ${title}`)
+        .setDescription(`**Artist**\n${author}`)
+        .addFields(
+          { name: "Duration", value: duration, inline: true },
+          { name: "Requested by", value: `<@${requester.id}>`, inline: true }
+        )
+        .setFooter({ text: "AURA BEATS • Music" })
+        .setTimestamp();
+
+      const artwork = info.artworkUrl || info.thumbnail;
+      if (artwork) embed.setThumbnail(artwork);
+
+      await interaction.editReply({ content: "▶️ Started playing your song!" });
+      await interaction.channel.send({ embeds: [embed] });
 
     } catch (error) {
       console.error("Play command error:", error);
