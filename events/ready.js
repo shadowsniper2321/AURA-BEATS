@@ -61,12 +61,13 @@ async function postOrUpdateMusicPanel(guild) {
         message.embeds.some(embed => embed.title === "🎧 AURA BEATS • MUSIC CONTROL")
     );
 
+    const newPanel = await channel.send(payload);
+    console.log(`Posted fresh music panel in #music (${guild.name}). Message ID: ${newPanel.id}`);
+
     if (existingPanel) {
-      await existingPanel.edit(payload);
-      console.log(`Updated music panel in #music (${guild.name}).`);
-    } else {
-      await channel.send(payload);
-      console.log(`Posted music panel in #music (${guild.name}).`);
+      await existingPanel.delete().catch(error => {
+        console.warn(`Could not remove old panel in ${guild.name}:`, error.message);
+      });
     }
   } catch (error) {
     console.error(`Could not post music panel in ${guild.name}:`, error.message);
