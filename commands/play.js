@@ -40,7 +40,7 @@ module.exports = {
       }
 
       const result = await node.rest.resolve(
-        /^https?:\\/\\//i.test(query) ? query : `ytsearch:${query}`
+        /^https?:\/\//i.test(query) ? query : `ytsearch:${query}`
       );
 
       if (!result || result.loadType === "empty" || result.loadType === "error") {
