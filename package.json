@@ -1,0 +1,14 @@
+{
+  "name": "aura-beats",
+  "version": "1.0.0",
+  "description": "AURA BEATS Discord Music Bot",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.19.3",
+    "dotenv": "^16.4.7",
+    "shoukaku": "^4.1.1"
+  }
+}
