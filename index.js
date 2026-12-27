@@ -1,5 +1,8 @@
 require("dotenv").config();
 
+const fs = require("node:fs");
+const path = require("node:path");
+
 const {
   Client,
   GatewayIntentBits,
@@ -8,7 +11,9 @@ const {
 
 const config = require("./config");
 const { createLavalink } = require("./core/lavalink");
+
 const readyEvent = require("./events/ready");
+const interactionCreateEvent = require("./events/interactionCreate");
 
 if (!config.token) {
   throw new Error("DISCORD_TOKEN is missing from environment variables.");
@@ -23,8 +28,24 @@ const client = new Client({
 
 client.commands = new Collection();
 
-// Register bot ready event
+// Load commands
+const commandsPath = path.join(__dirname, "commands");
+
+for (const file of fs.readdirSync(commandsPath).filter(file => file.endsWith(".js"))) {
+  const command = require(path.join(commandsPath, file));
+
+  if (!command.data || !command.execute) {
+    console.warn(`Skipping invalid command file: ${file}`);
+    continue;
+  }
+
+  client.commands.set(command.data.name, command);
+  console.log(`Loaded command: ${command.data.name}`);
+}
+
+// Load events
 readyEvent(client);
+interactionCreateEvent(client);
 
 // Connect Lavalink
 client.shoukaku = createLavalink(client);
