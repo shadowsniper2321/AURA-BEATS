@@ -1,26 +1,23 @@
-const { SlashCommandBuilder } = require("discord.js");
+const { SlashCommandBuilder, MessageFlags } = require("discord.js");
+const { clearGuild } = require("../core/music");
 
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("stop")
-    .setDescription("Stop music playback"),
+    .setDescription("Stop music and clear the queue"),
 
   async execute(interaction) {
-    const player = interaction.client.shoukaku.players.get(
-      interaction.guildId
-    );
-
-    if (!player) {
-      return interaction.reply({
-        content: "No active music player found.",
-        ephemeral: true
-      });
+    if (!interaction.inGuild()) {
+      return interaction.reply({ content: "Use this command in a server.", flags: MessageFlags.Ephemeral });
     }
 
-    await player.stopTrack();
+    const player = interaction.client.shoukaku?.players.get(interaction.guildId);
+    if (!player) {
+      return interaction.reply({ content: "No active music player found.", flags: MessageFlags.Ephemeral });
+    }
 
-    return interaction.reply({
-      content: "Music stopped."
-    });
+    clearGuild(interaction.guildId);
+    await player.stopTrack();
+    return interaction.reply({ content: "⏹️ Music stopped and the queue was cleared. Autoplay is off." });
   }
 };
