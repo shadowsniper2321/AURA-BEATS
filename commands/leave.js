@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, MessageFlags } = require("discord.js");
+const { clearGuild } = require("../core/music");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -7,36 +8,23 @@ module.exports = {
 
   async execute(interaction) {
     if (!interaction.inGuild()) {
-      return interaction.reply({
-        content: "This command can only be used in a server.",
-        flags: MessageFlags.Ephemeral
-      });
+      return interaction.reply({ content: "This command can only be used in a server.", flags: MessageFlags.Ephemeral });
     }
 
     const shoukaku = interaction.client.shoukaku;
     const player = shoukaku?.players.get(interaction.guildId);
-
     if (!shoukaku || !player) {
-      return interaction.reply({
-        content: "I'm not connected to a voice channel right now.",
-        flags: MessageFlags.Ephemeral
-      });
+      return interaction.reply({ content: "I'm not connected to a voice channel right now.", flags: MessageFlags.Ephemeral });
     }
 
     try {
-      // Stop the current track, then disconnect from the voice channel.
+      clearGuild(interaction.guildId);
       await player.stopTrack().catch(() => {});
       await shoukaku.leaveVoiceChannel(interaction.guildId);
-
-      return interaction.reply({
-        content: "👋 I've left the voice channel."
-      });
+      return interaction.reply({ content: "👋 I've left the voice channel and cleared the queue." });
     } catch (error) {
       console.error("Leave command error:", error);
-      return interaction.reply({
-        content: "I couldn't leave the voice channel. Please try again.",
-        flags: MessageFlags.Ephemeral
-      }).catch(() => {});
+      return interaction.reply({ content: "I couldn't leave the voice channel. Please try again.", flags: MessageFlags.Ephemeral }).catch(() => {});
     }
   }
 };
