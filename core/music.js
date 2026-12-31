@@ -2,14 +2,17 @@ const states = new Map();
 
 function getState(guildId) {
   if (!states.has(guildId)) {
-    states.set(guildId, { queue: [], current: null, autoplay: false, textChannelId: null });
+    states.set(guildId, { queue: [], current: null, autoplay: false, textChannelId: null, lastTrackInfo: null, lastEncoded: null });
   }
   return states.get(guildId);
 }
 
 async function startEntry(player, guildId, entry) {
+  const state = getState(guildId);
   await player.playTrack({ track: { encoded: entry.encoded } });
-  getState(guildId).current = entry;
+  state.current = entry;
+  state.lastTrackInfo = entry.info || {};
+  state.lastEncoded = entry.encoded;
 }
 
 function attachPlayer(player, guildId, client) {
@@ -19,6 +22,8 @@ function attachPlayer(player, guildId, client) {
   player.on("end", async event => {
     const state = getState(guildId);
     if (event?.reason !== "finished") return;
+    const previousInfo = state.current?.info || state.lastTrackInfo || {};
+    const previousEncoded = state.current?.encoded || state.lastEncoded;
     state.current = null;
 
     try {
@@ -31,8 +36,7 @@ function attachPlayer(player, guildId, client) {
       }
 
       if (!state.autoplay) return;
-      const previous = event?.track?.info || state.lastTrackInfo || {};
-      const searchText = [previous.author, previous.title].filter(Boolean).join(" ");
+      const searchText = [previousInfo.author, previousInfo.title].filter(Boolean).join(" ");
       if (!searchText) return;
 
       const shoukaku = client.shoukaku;
@@ -42,7 +46,7 @@ function attachPlayer(player, guildId, client) {
       const result = await node.rest.resolve(`ytsearch:${searchText}`);
       const tracks = result?.data?.tracks || result?.data || result?.tracks || [];
       const candidates = Array.isArray(tracks) ? tracks : [];
-      const recommendation = candidates.find(track => track?.encoded && track.encoded !== event?.track?.encoded);
+      const recommendation = candidates.find(track => track?.encoded && track.encoded !== previousEncoded);
       if (!recommendation) return;
 
       const entry = { encoded: recommendation.encoded, info: recommendation.info || {}, requesterId: null };
@@ -61,6 +65,7 @@ function clearGuild(guildId) {
   state.current = null;
   state.autoplay = false;
   state.lastTrackInfo = null;
+  state.lastEncoded = null;
 }
 
 module.exports = { getState, attachPlayer, startEntry, clearGuild };
