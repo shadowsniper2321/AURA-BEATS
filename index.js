@@ -11,6 +11,7 @@ const {
 
 const config = require("./config");
 const { createLavalink } = require("./core/lavalink");
+const { init247 } = require("./core/stay247");
 
 const readyEvent = require("./events/ready");
 const interactionCreateEvent = require("./events/interactionCreate");
@@ -49,6 +50,9 @@ interactionCreateEvent(client);
 
 // Connect Lavalink
 client.shoukaku = createLavalink(client);
+
+// Restore saved 24/7 voice connections after Discord and Lavalink are ready
+init247(client);
 
 // Login
 client.login(config.token).catch(error => {
