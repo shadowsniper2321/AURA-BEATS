@@ -17,7 +17,12 @@ module.exports = {
     }
 
     clearGuild(interaction.guildId);
-    await player.stopTrack();
-    return interaction.reply({ content: "⏹️ Music stopped and the queue was cleared. Autoplay is off." });
+    try {
+      await player.stopTrack();
+      return interaction.reply({ content: "⏹️ Music stopped and the queue was cleared. Autoplay is off." });
+    } catch (error) {
+      console.error("AURA stop command error:", error);
+      return interaction.reply({ content: "❌ Couldn't stop playback. Please try again.", flags: MessageFlags.Ephemeral });
+    }
   }
 };
