@@ -86,16 +86,21 @@ module.exports = (client) => {
     console.log("================================");
 
     client.user.setPresence({
-      activities: [
-        {
-          name: "Music | AURA BEATS",
-          type: 2
-        }
-      ],
+      activities: [{ name: "Music | AURA BEATS", type: 2 }],
       status: "online"
     });
 
+    // Register commands directly in each server for immediate visibility.
+    const commandData = [...client.commands.values()].map(command => command.data.toJSON());
+
     for (const guild of client.guilds.cache.values()) {
+      try {
+        await client.application.commands.set(commandData, guild.id);
+        console.log(`Slash commands synced to server: ${guild.name} (${guild.id})`);
+      } catch (error) {
+        console.error(`Could not sync slash commands to ${guild.name}:`, error.message);
+      }
+
       await postOrUpdateMusicPanel(guild);
     }
   });
