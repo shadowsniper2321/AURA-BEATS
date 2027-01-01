@@ -3,7 +3,7 @@ const { enable247, disable247, isEnabled } = require("../core/stay247");
 
 module.exports = {
   data: new SlashCommandBuilder()
-    .setName("247")
+    .setName("stay247")
     .setDescription("Keep AURA BEATS connected to a voice channel 24/7")
     .addSubcommand(subcommand =>
       subcommand
@@ -30,7 +30,7 @@ module.exports = {
       const voiceChannel = interaction.member?.voice?.channel;
       if (!voiceChannel) {
         return interaction.reply({
-          content: "Join the voice channel where you want AURA BEATS to stay, then run /247 enable.",
+          content: "Join the voice channel where you want AURA BEATS to stay, then run /stay247 enable.",
           flags: MessageFlags.Ephemeral
         });
       }
@@ -38,7 +38,7 @@ module.exports = {
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
       try {
         await enable247(interaction.client, interaction.guild, voiceChannel, interaction.channelId);
-        return interaction.editReply(`✅ 24/7 mode enabled. AURA BEATS will stay in **${voiceChannel.name}**, including after a bot restart. Use the /247 disable command to turn it off.`);
+        return interaction.editReply(`✅ 24/7 mode enabled. AURA BEATS will stay in **${voiceChannel.name}**, including after a bot restart. Use /stay247 disable to turn it off.`);
       } catch (error) {
         console.error("247 enable error:", error);
         return interaction.editReply(`Could not enable 24/7 mode: ${error.message || "Unknown error"}`);
